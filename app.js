@@ -1,4 +1,5 @@
 'use strict';
+const ZK=['الصباح','المسا','النوم'];
 const C=window.Core,$=s=>document.querySelector(s),Q=new URLSearchParams(location.search),DEMO=Q.has('demo'),SK=DEMO?'p2027-demo':'p2027';
 const I={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',week:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',goal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',year:'<path d="M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01" stroke-width="4"/>',mic:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',drop:'<path d="M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',book:'<path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/>',list:'<path d="m3 6 1.5 1.5L7 5M3 13l1.5 1.5L7 12M11 6h10M11 13h10M11 20h10M4 20h1"/>',mosque:'<path d="M4 21v-8h16v8M6 13c0-4 6-5 6-9 0 4 6 5 6 9M10 21v-3a2 2 0 0 1 4 0v3"/>',star:'<path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/>',heart:'<path d="M12 20S4 15 4 9.5A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.5C20 15 12 20 12 20z"/>',down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',up:'<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',chR:'<path d="m9 6 6 6-6 6"/>',chL:'<path d="m15 6-6 6 6 6"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
@@ -15,6 +16,8 @@ function demo(){
   s.tasks=[['أبعت عرض السعر للعميل','work',false],['أدفع فاتورة الكهربا','money',true],['أشتري هدية لأمي','family',false],['أحجز موعد الأسنان','health',false]].map(([a,c,d])=>({id:uid(),title:a,cat:c,date:k(0),done:d}));
   s.events=[['جيم','health',null,[0,2,4],'07:00'],['اجتماع الفريق','work',w(1),null,'10:00'],['تسليم الموقع','work',w(3),null,'12:00'],['عشا مع الشباب','friends',w(4),null,'20:00'],['غدا العيلة','family',null,[5],'14:00'],['دورة إنجليزي','learn',null,[1,3],'18:00']].map(([a,c,d,r,h])=>({id:uid(),title:a,cat:c,date:d,repeat:r,time:h}));
   s.goals=[['أقرأ 12 كتاب','learn',12,3],['أمشي 300 يوم','health',300,74],['أوفّر كل شهر','money',12,5],['أسافر مع أهلي','family',1,0]].map(([a,c,tg,d])=>({id:uid(),title:a,cat:c,target:tg,n:d}));
+  s.tasks.push(...[['2027-01-04','أجدّد رخصة السيارة','me'],['2027-01-19','أبدأ كورس التصوير','learn'],['2027-02-14','أجهّز ميزانية رمضان','money'],['2027-04-06','فحص سنوي','health'],['2027-06-22','أحجز سفرة العيلة','family'],['2027-09-08','أراجع أهداف السنة','me'],['2027-11-16','أجهّز عروض آخر السنة','work']].map(([d,a,c])=>({id:uid(),title:a,cat:c,date:d,done:false})));
+  s.events.push(...[['2027-01-12','افتتاح المكتب','work'],['2027-03-24','عرس ابن عمي','family'],['2027-05-11','معرض الشركات','work'],['2027-07-07','سفر مع الشباب','friends'],['2027-08-18','دورة قيادة','learn'],['2027-10-13','فحص أسنان','health'],['2027-12-07','حفلة الفريق','work']].map(([d,a,c])=>({id:uid(),title:a,cat:c,date:d,repeat:null,time:'18:00'})));
   s.wheel={health:6,faith:7,family:8,work:9,money:5,learn:6,friends:4,me:3};
   for(let i=0;i<7;i++)s.days[k(-i)]={water:i?6+i%3:3,sleep:i?7:5.5,pages:i?18:14,habit:i!==3,pray:i?[1,1,1,1,1]:[1,1,0,0,0],people:{}};
   return s;
@@ -68,7 +71,7 @@ hero(){
 },
 pray(){
   const ts=C.prayers(C.fromKey(sel),S.city),d=peek(sel)?.pray||[0,0,0,0,0],n=now(),hm=C.pad(n.getHours())+':'+C.pad(n.getMinutes()),nx=sel===today()?ts.findIndex(x=>x[1]>hm):-1;
-  return['s5',`<div class="hd"><h2>${ic('mosque')}الصلاة</h2><select data-ch="city" aria-label="المدينة">${Object.keys(C.CITIES).map(c=>`<option${c===S.city?' selected':''}>${c}</option>`).join('')}</select></div><div class="pr">${ts.map(([a,b],i)=>`<button data-a="pray" data-i="${i}" aria-pressed="${!!d[i]}" class="${d[i]?'done ':''}${i===nx?'nx':''}"><span>${a}</span><span class="ck">${ic('ok')}</span><b>${b}</b></button>`).join('')}</div><div class="mut">الأوقات محسوبة، والأذان الرسمي هو المرجع.</div>`];
+  return['s5',`<div class="hd"><h2>${ic('mosque')}الصلاة</h2><select data-ch="city" aria-label="المدينة">${Object.keys(C.CITIES).map(c=>`<option${c===S.city?' selected':''}>${c}</option>`).join('')}</select></div><div class="pr">${ts.map(([a,b],i)=>`<button data-a="pray" data-i="${i}" aria-pressed="${!!d[i]}" class="${d[i]?'done ':''}${i===nx?'nx':''}"><span>${a}</span><span class="ck">${ic('ok')}</span><b>${b}</b></button>`).join('')}</div><div class="zk"><b>الأذكار</b>${ZK.map((a,i)=>`<button data-a="zekr" data-i="${i}" aria-pressed="${!!peek(sel)?.zekr?.[i]}" class="${peek(sel)?.zekr?.[i]?'done':''}">${ic('ok')}${a}</button>`).join('')}</div><div class="mut">الأوقات محسوبة، والأذان الرسمي هو المرجع.</div>`];
 },
 tasks(){
   const l=S.tasks.filter(t=>t.date===sel||(!t.done&&t.date<sel&&sel===today())),e=evOn(sel);
@@ -110,7 +113,7 @@ function up(...ns){
 }
 
 const EX=['دكتور الأسنان الثلاثاء الساعة 4','جيم كل أحد وثلاثاء الساعة 7 الصبح','أتصل بأمي بكرة','نفسي أقرأ 12 كتاب بـ2027'];
-const DUMP=()=>`<form class="dump" id="dump"><button type="button" class="btn" data-a="mic" aria-label="احكي">${ic('mic')}<span class="lbl">احكي</span></button><textarea id="dt" aria-label="شو ببالك" placeholder="اكتب كل اللي ببالك"></textarea><button class="btn w">رتّبها</button></form><div class="chips">${EX.map(x=>`<button class="chip" data-a="ex">${x}</button>`).join('')}</div>`;
+const DUMP=()=>`<form class="dump" id="dump"><button type="button" class="btn" data-a="mic" aria-label="احكي">${ic('mic')}<span class="lbl">احكي</span></button><textarea id="dt" aria-label="شو ببالك" placeholder="اكتب اللي ببالك"></textarea><button class="btn w">رتّبها</button></form><div class="chips">${EX.map(x=>`<button class="chip" data-a="ex">${x}</button>`).join('')}</div>`;
 const pager=(a,cur,lbl,pv,nx)=>`<div class="seg"><button class="btn" data-a="${a}" data-n="-1" aria-label="${pv}">${ic('chR')}</button>${cur?'':`<button class="btn w" data-a="${a}" data-n="0">${lbl}</button>`}<button class="btn" data-a="${a}" data-n="1" aria-label="${nx}">${ic('chL')}</button></div>`;
 const H0=5,HH=52;
 const TIP={health:'امشي 20 دقيقة اليوم',faith:'اقرأ صفحتين قرآن اليوم',family:'تغدّى مع أهلك بدون موبايل',work:'خلّص أهم مهمة قبل الظهر',money:'اكتب كل إشي صرفته اليوم',learn:'اقرأ 10 صفحات اليوم',friends:'ابعت لصاحب ما حكيت معه من زمان',me:'خذ نص ساعة إلك لحالك'};
@@ -136,13 +139,13 @@ year(){
   const ms=C.MONTHS.map((name,m)=>{
     const n=new Date(yearView,m+1,0).getDate();let c='<span></span>'.repeat(new Date(yearView,m,1).getDay());
     for(let i=1;i<=n;i++){
-      const d=new Date(yearView,m,i),k=C.key(d),h=C.hijri(d),p=score(k),r=h.m===9;if(p>.5)done++;
-      const note=HD[(m+1)+'-'+i]||(h.m===10&&h.d<=3?'عيد الفطر (متوقّع)':h.m===12&&h.d>=10&&h.d<=13?'عيد الأضحى (متوقّع)':''),tip=note||(r?'رمضان (متوقّع)':'');
-      c+=`<button data-a="goto" data-k="${k}" title="${tip}" aria-label="${i} ${name} ${tip}" class="${p>.05?'f ':note?'h ':r?'r ':''}${k===t?'td':''}" style="--p:${p.toFixed(2)}">${i}</button>`;
+      const d=new Date(yearView,m,i),k=C.key(d),h=C.hijri(d),p=score(k),r=h.m===9,mk=S.events.some(e=>e.date===k)||S.tasks.some(x=>x.date===k&&!x.done);if(p>.5)done++;
+      const note=HD[(m+1)+'-'+i]||(h.m===10&&h.d<=3?'عيد الفطر (متوقّع)':h.m===12&&h.d>=10&&h.d<=13?'عيد الأضحى (متوقّع)':''),tip=[note||(r?'رمضان (متوقّع)':''),mk?'عليه موعد أو مهمة':''].filter(Boolean).join('، ');
+      c+=`<button data-a="goto" data-k="${k}" title="${tip}" aria-label="${i} ${name} ${tip}" class="${p>.05?'f ':note?'h ':r?'r ':''}${k===t?'td ':''}${mk?'mk':''}" style="--p:${p.toFixed(2)}">${i}</button>`;
     }
     return`<div class="mo"><h3>${name}</h3><div class="md">${c}</div></div>`;
   }).join('');
-  return`<div class="top"><div><h1>سنتك بنقاط</h1><p>${done?`${done} يوم فوق نص الإنجاز`:'كل يوم بتعبّيه بتضوي نقطته'}</p></div><div class="seg">${[2026,2027].map(y=>`<button class="btn ${y===yearView?'w':''}" data-a="yr" data-n="${y}">${y}</button>`).join('')}</div></div><div class="lg"><span><i style="background:#fff"></i>إنجازك</span><span><i style="box-shadow:inset 0 0 0 2px var(--hi)"></i>رمضان (متوقّع)</span><span><i style="background:var(--hi)"></i>عطل وأعياد</span></div><div class="yr">${ms}</div>`;
+  return`<div class="top"><div><h1>سنتك بنقاط</h1><p>${done?`${done} يوم فوق نص الإنجاز`:'كل يوم بتعبّيه بتضوي نقطته'}</p></div><div class="seg">${[2026,2027].map(y=>`<button class="btn ${y===yearView?'w':''}" data-a="yr" data-n="${y}">${y}</button>`).join('')}</div></div>${S.goals.length?`<div class="yg">${S.goals.map(g=>`<button data-a="tab" data-k="goals"><span>${esc(g.title)}</span><b dir="ltr">${g.n} / ${g.target}</b><i><u style="width:${Math.min(100,g.n/g.target*100)}%"></u></i></button>`).join('')}</div>`:''}<div class="lg"><span><i style="background:#fff"></i>إنجازك</span><span><i class="mki"></i>موعد أو مهمة</span><span><i style="box-shadow:inset 0 0 0 2px var(--hi)"></i>رمضان (متوقّع)</span><span><i style="background:var(--hi)"></i>عطل وأعياد</span></div><div class="yr">${ms}</div>`;
 }};
 function wheel(){
   const ks=Object.keys(S.wheel),n=ks.length;let o='';
@@ -219,6 +222,7 @@ mic(b){
   rec.onend=()=>{rec=null;b.classList.remove('rec');if(t.isConnected&&t.value.trim())toast('اقرأها، وبعدين اكبس «رتّبها»')};
   rec.start();toast('عم بسمعك… اكبس كمان مرة لما تخلّص');
 },
+zekr(b){const z=(day().zekr??=[0,0,0]),i=b.dataset.i;z[i]=z[i]?0:1;up('pray')},
 pray(b){const p=day().pray,i=b.dataset.i;p[i]=p[i]?0:1;up('pray','hero')},
 water(b){const d=day(),n=+b.dataset.n,o=d.water;d.water=Math.max(0,Math.min(20,o+n));up('water','hero');if(d.water===8&&o<8)toast('8 كاسات! كمّلت ميّ اليوم')},
 habit(){const d=day();d.habit=!d.habit;up('habit','hero')},
