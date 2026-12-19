@@ -13,7 +13,7 @@ const fresh=()=>({v:1,theme:'violet',city:'عمّان',days:{},tasks:[],events:[
 function demo(){
   const s=fresh(),t=now(),k=n=>C.key(C.addDays(t,n)),ws=C.weekStart(t),w=n=>C.key(C.addDays(ws,n));
   s.tasks=[['أبعت عرض السعر للعميل','work',false],['أدفع فاتورة الكهربا','money',true],['أشتري هدية لأمي','family',false],['أحجز موعد الأسنان','health',false]].map(([a,c,d])=>({id:uid(),title:a,cat:c,date:k(0),done:d}));
-  s.events=[['جيم','health',null,[0,2,4],'07:00'],['اجتماع الفريق','work',w(1),null,'10:00'],['دكتور الأسنان','health',w(2),null,'16:00'],['تسليم الموقع','work',w(3),null,'12:00'],['عشا مع الشباب','friends',w(4),null,'20:00'],['غدا العيلة','family',null,[5],'14:00'],['دورة إنجليزي','learn',null,[1,3],'18:00']].map(([a,c,d,r,h])=>({id:uid(),title:a,cat:c,date:d,repeat:r,time:h}));
+  s.events=[['جيم','health',null,[0,2,4],'07:00'],['اجتماع الفريق','work',w(1),null,'10:00'],['تسليم الموقع','work',w(3),null,'12:00'],['عشا مع الشباب','friends',w(4),null,'20:00'],['غدا العيلة','family',null,[5],'14:00'],['دورة إنجليزي','learn',null,[1,3],'18:00']].map(([a,c,d,r,h])=>({id:uid(),title:a,cat:c,date:d,repeat:r,time:h}));
   s.goals=[['أقرأ 12 كتاب','learn',12,3],['أمشي 300 يوم','health',300,74],['أوفّر كل شهر','money',12,5],['أسافر مع أهلي','family',1,0]].map(([a,c,tg,d])=>({id:uid(),title:a,cat:c,target:tg,n:d}));
   s.wheel={health:6,faith:7,family:8,work:9,money:5,learn:6,friends:4,me:3};
   for(let i=0;i<7;i++)s.days[k(-i)]={water:i?6+i%3:3,sleep:i?7:5.5,pages:i?18:14,habit:i!==3,pray:i?[1,1,1,1,1]:[1,1,0,0,0],people:{}};
@@ -176,6 +176,7 @@ const cnt=(n,one,two,few,many)=>n===1?one:n===2?two:n<=10?`${n} ${few}`:`${n} ${
 function addDump(txt){
   const r=C.parse(txt,now());if(!r.length)return toast('اكتب إشي أول');
   let e=0,t=0,g=0,f=null;
+  const seen=new Set(S.events.map(x=>x.id));
   for(const x of r){
     const b={id:uid(),title:x.title,cat:x.cat};
     if(x.type==='goal'){S.goals.push({...b,target:x.target,n:0});g++}
@@ -184,6 +185,8 @@ function addDump(txt){
   }
   if(f&&f.date&&view==='week')wkOff=Math.round(C.diffDays(C.weekStart(now()),C.weekStart(C.fromKey(f.date)))/7);
   save();draw();
+  // الموعد الجديد بيطلع قدّام العين لحاله
+  if(f&&view==='week'){const id=S.events.find(x=>x.title===f.title&&x.time===f.time&&x.date===f.date&&!seen.has(x.id))?.id,el=id&&$(`.ev[data-id="${id}"]`);if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}
   const o=r[0];
   if(r.length===1)toast(o.type==='goal'?`هدف جديد: ${o.title}`:`«${o.title}» ${o.repeat?'كل '+(o.repeat.length===7?'يوم':o.repeat.map(i=>C.DAYS[i]).join(' و')):dt(o.date)}${o.time?' الساعة '+o.time:''}`);
   else toast('رتّبتها: '+[e&&cnt(e,'موعد واحد','موعدين','مواعيد','موعد'),t&&cnt(t,'مهمة وحدة','مهمتين','مهام','مهمة'),g&&cnt(g,'هدف واحد','هدفين','أهداف','هدف')].filter(Boolean).join('، '));
