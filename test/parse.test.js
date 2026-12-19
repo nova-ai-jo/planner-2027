@@ -26,3 +26,19 @@ test('صلاة عمّان بفرق دقيقتين بالكثير عن طريقة
   for(const k in ref)C.prayers(C.fromKey(k)).forEach(([,v],i)=>assert.ok(Math.abs(m(v)-m(ref[k][i]))<=2,k+' '+i+' '+v));
 });
 test('رمضان 2027',()=>assert.equal(C.key(C.nextHijri(now,9,1)),'2027-02-08'));
+const st=(o={})=>({tasks:[],events:[],goals:[],days:{},...o}),at=(m,d,h=9,y=2027)=>new Date(y,m-1,d,h);
+test('المساعد: تعارض المواعيد واقتراح ساعة فاضية',()=>{
+  const S=st({events:[{id:'a',title:'جيم',date:null,repeat:[2],time:'16:00'},{id:'b',title:'دكتور',date:'2027-01-05',repeat:null,time:'16:30'},{id:'c',title:'درس',date:'2027-01-05',repeat:null,time:'17:00'}]}),x=C.coach(S,at(1,4))[0];
+  assert.equal(x.type,'clash');assert.equal(x.id,'b');assert.equal(x.day,'2027-01-05');assert.equal(x.to,'18:00');
+  S.events[1].time=x.to;S.events.pop();assert.ok(!C.coach(S,at(1,4)).some(i=>i.type==='clash'));
+});
+test('المساعد: موعدين متكررين ما بينعرض نقلهم',()=>{const x=C.coach(st({events:[{id:'a',title:'أ',repeat:[1],time:'10:00'},{id:'b',title:'ب',repeat:[1],time:'10:00'}]}),at(1,4))[0];assert.equal(x.type,'clash');assert.ok(!x.to)});
+test('المساعد: متأخرات والجاي ووتيرة الهدف والنوم',()=>{
+  const t=(S,n)=>C.coach(S,n);
+  assert.equal(t(st({tasks:[{title:'x',date:'2027-01-01',done:false},{title:'y',date:'2027-01-01',done:true}]}),at(1,4))[0].n,1);
+  assert.equal(t(st({events:[{id:'a',title:'أ',date:'2027-01-04',time:'10:00'}]}),at(1,4))[0].left,60);
+  let g=t(st({goals:[{id:'g',title:'12 كتاب',target:12,n:0}]}),at(12,19,9,2026))[0];assert.equal(g.every,30);assert.equal(g.behind,false);
+  g=t(st({goals:[{id:'g',title:'12 كتاب',target:12,n:1}]}),at(7,1))[0];assert.equal(g.behind,true);
+  assert.equal(t(st({days:{'2027-01-03':{sleep:5},'2027-01-02':{sleep:5},'2027-01-01':{sleep:6}}}),at(1,4))[0].type,'sleep');
+  assert.deepEqual(t(st(),at(1,4)),[]);
+});

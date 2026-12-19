@@ -81,6 +81,31 @@ function prayers(d,city='عمّان',tz=3){
 }
 let hf;function hijri(d){hf=hf||new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});const p={};hf.formatToParts(d).forEach(x=>p[x.type]=parseInt(x.value));return{d:p.day,m:p.month,y:p.year}}
 function nextHijri(from,m,day){for(let i=0;i<400;i++){const x=addDays(from,i),h=hijri(x);if(h.m===m&&h.d===day)return x}return null}
-root.Core={DAYS,MONTHS,pad,key,fromKey,addDays,weekStart,diffDays,norm,parse,parseOne,category,prayers,CITIES,hijri,nextHijri};
+// مساعد نوفا: قواعد ثابتة بتشتغل على الجهاز، بدون أي سيرفر. بترجّع اقتراحات مرتبة حسب الأهمية.
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const eventsOn=(S,k)=>{const d=fromKey(k).getDay();return S.events.filter(e=>e.date===k||(e.repeat&&e.repeat.includes(d)&&!(e.skip||[]).includes(k))).sort((a,b)=>a.time<b.time?-1:1)};
+function freeAt(S,k,skip,from){for(let h=Math.max(8,from);h<=21;h++)if(eventsOn(S,k).every(e=>e.id===skip||Math.abs(mins(e.time)-h*60)>=60))return pad(h)+':00';return null}
+function coach(S,now){
+  const t=key(now),o=[],hm=pad(now.getHours())+':'+pad(now.getMinutes());
+  for(let i=0;i<7;i++){
+    const k=key(addDays(now,i)),ev=eventsOn(S,k).filter(e=>i||e.time>hm);
+    const j=ev.findIndex((e,n)=>n&&mins(e.time)-mins(ev[n-1].time)<60);
+    if(j<1)continue;
+    const a=ev[j-1],b=ev[j],mv=!b.repeat?b:!a.repeat?a:null,to=mv&&freeAt(S,k,mv.id,Math.max(Math.floor(mins(b.time)/60)+1,i?0:now.getHours()+1));
+    o.push({type:'clash',day:k,a:a.title,b:b.title,id:mv&&mv.id,title:mv&&mv.title,to});break;
+  }
+  const late=S.tasks.filter(x=>!x.done&&x.date<t);
+  if(late.length)o.push({type:'late',n:late.length,title:late[0].title});
+  const next=eventsOn(S,t).find(e=>e.time>hm);
+  if(next)o.push({type:'next',title:next.title,time:next.time,left:mins(next.time)-mins(hm)});
+  const y=now.getFullYear()===2027,past=y?diffDays(new Date(2027,0,1),now)+1:0,left=y?365-past+1:365;
+  // الهدف الأكثر تأخيرًا عن وتيرته
+  const g=S.goals.filter(x=>x.n<x.target).map(x=>({g:x,gap:past/365-x.n/x.target})).sort((a,b)=>b.gap-a.gap)[0];
+  if(g&&now.getFullYear()<=2027&&!S.tasks.some(x=>x.goal===g.g.id&&x.date===t)){const every=Math.max(1,Math.floor(left/(g.g.target-g.g.n)));o.push({type:'goal',id:g.g.id,title:g.g.title,left:g.g.target-g.g.n,every,behind:y&&g.gap>.04})}
+  const sl=[1,2,3].map(i=>S.days[key(addDays(now,-i))]?.sleep).filter(v=>v!=null);
+  if(sl.length===3&&sl.reduce((a,b)=>a+b,0)/3<6)o.push({type:'sleep'});
+  return o;
+}
+root.Core={eventsOn,coach,DAYS,MONTHS,pad,key,fromKey,addDays,weekStart,diffDays,norm,parse,parseOne,category,prayers,CITIES,hijri,nextHijri};
 if(typeof module!=='undefined')module.exports=root.Core;
 })(typeof window!=='undefined'?window:globalThis);

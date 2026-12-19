@@ -172,3 +172,10 @@ h1{font-size:25px}
 .yg b{font-weight:500}.yg i{grid-column:1/-1;height:6px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}.yg u{display:block;height:100%;border-radius:9px;background:#fff}
 .md .mk{position:relative}.md .mk::after{content:"";position:absolute;bottom:-2px;width:7px;height:7px;border-radius:50%;background:#FFC83D}.lg .mki{background:#FFC83D}
 @media(max-width:420px){.zk{gap:6px}.zk button{padding:6px 11px;font-size:14px}}
+
+.bm{display:none}.fb{display:flex;gap:10px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+.coach{background:linear-gradient(120deg,rgba(34,211,238,.2),rgba(255,255,255,.06))}
+.coach h2{display:flex;align-items:center;gap:9px}
+.cw{justify-content:space-between;gap:14px;padding:10px 0;flex-wrap:wrap}.cw p{flex:1 1 220px}
+@media(min-width:761px){#c-coach{order:-1}}
+@media(max-width:760px){.bm{display:flex;align-items:center;gap:8px;margin:2px 4px 14px;font-size:17px}.bm b{font-weight:600}.bm span{color:var(--soft)}.cw .btn{width:100%}}

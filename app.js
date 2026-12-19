@@ -40,7 +40,7 @@ function dots(v,box=''){
   for(const c of v){const w=c===':'?1:5,m=F[c];for(let i=0;i<m.length;i++)o+=`<circle cx="${x+i%w+.5}" cy="${Math.floor(i/w)+.5}" r=".4"${m[i]==='1'?'':' class="o"'}/>`;x+=w+1}
   return`<svg class="dots" ${box} viewBox="0 0 ${x-1} 7" role="img" aria-label="${v}">${o}</svg>`;
 }
-const evOn=k=>{const d=C.fromKey(k).getDay();return S.events.filter(e=>e.date===k||(e.repeat&&e.repeat.includes(d)&&!(e.skip||[]).includes(k))).sort((a,b)=>a.time<b.time?-1:1)};
+const evOn=k=>C.eventsOn(S,k);
 function score(k){
   const d=peek(k),t=S.tasks.filter(x=>x.date===k);
   if(!d&&!t.length)return 0;
@@ -68,6 +68,18 @@ hero(){
   const t=C.fromKey(today()),ny=new Date(2027,0,1),left=C.diffDays(t,ny),r=C.nextHijri(t,9,1),rd=r?C.diffDays(t,r):null,p=score(sel);
   const big=left>0?[left,left===1?'يوم ضايل على 2027':left===2?'يومين على 2027':left<=10?'أيام على 2027':'يوم على 2027']:t.getFullYear()===2027?[C.diffDays(ny,t)+1,'من 365 يوم بـ 2027']:[t.getDate(),C.MONTHS[t.getMonth()]];
   return['s7 hero',`<div class="heroin">${dots(big[0])}<div><div style="font-size:25px;font-weight:500">${big[1]}</div><div class="mut">${rd===0?'رمضان كريم':rd?`${rd} يوم على رمضان (متوقّع ${r.getDate()} ${C.MONTHS[r.getMonth()]})`:''}</div></div></div><div><div class="hd" style="margin-bottom:9px"><span>إنجاز يومك</span><b>${Math.round(p*100)}%</b></div>${bar('hero',p)}</div>`];
+},
+coach(){
+  const l=C.coach(S,now()).slice(0,3).map(x=>{
+    const q=s=>`«${esc(s)}»`;
+    if(x.type==='clash')return[`${x.day===today()?'اليوم':dt(x.day)}: ${q(x.a)} و${q(x.b)} بوقت واحد تقريبًا.`,x.to&&['mv',`data-id="${x.id}" data-to="${x.to}"`,`انقل ${q(x.title)} للساعة ${x.to}`]];
+    if(x.type==='late')return[x.n===1?`ضايل عليك من قبل: ${q(x.title)}.`:`ضايل عليك ${cnt(x.n,'','مهمتين','مهام','مهمة')} من قبل.`,['late','',x.n===1?'انقلها لليوم':'انقلهم لليوم']];
+    if(x.type==='next')return[`الجاي اليوم: ${q(x.title)} الساعة ${x.time}${x.left<=90?`، بعد ${cnt(x.left,'دقيقة','دقيقتين','دقايق','دقيقة')}`:''}.`];
+    if(x.type==='goal'&&x.left===1)return[`هدفك ${q(x.title)}. شو أول خطوة؟ حطها على يومك.`,['gday',`data-id="${x.id}"`,'حط خطوة ليومي']];
+    if(x.type==='goal')return[`${x.behind?'متأخر شوي على':'عشان تحقق'} ${q(x.title)}: ضايل ${x.left}، يعني مرة كل ${x.every===1?'يوم':cnt(x.every,'يوم','يومين','أيام','يوم')} بـ 2027.`,['gday',`data-id="${x.id}"`,'حط خطوة ليومي']];
+    return['نومك آخر 3 ليالي أقل من 6 ساعات. نام بكير الليلة.'];
+  });
+  return['s12 coach',`<div class="hd"><h2><img src="nova.svg" alt="" width="30" height="30">مساعد نوفا</h2><span class="mut">بيرتّب من اللي كتبته</span></div><div class="rows">${l.length?l.map(([t,b])=>`<div class="row cw"><p>${t}</p>${b?`<button class="btn" data-a="${b[0]}" ${b[1]}>${b[2]}</button>`:''}</div>`).join(''):'<p>اكتب فوق أول موعد أو هدف، وأنا بنبّهك إذا مواعيدك بتتعارض، وبقسّملك أهدافك على السنة.</p>'}</div>`];
 },
 pray(){
   const ts=C.prayers(C.fromKey(sel),S.city),d=peek(sel)?.pray||[0,0,0,0,0],n=now(),hm=C.pad(n.getHours())+':'+C.pad(n.getMinutes()),nx=sel===today()?ts.findIndex(x=>x[1]>hm):-1;
@@ -166,11 +178,11 @@ function setW(k,v){
 const TABS=[['today','اليوم','sun'],['week','أسبوعي','week'],['goals','أهدافي','goal'],['year','سنتي','year']];
 let view=Object.hasOwn(V,location.hash.slice(1))?location.hash.slice(1):'today';
 function nav(){
-  $('#nav').innerHTML=`<div class="logo"><img src="icon.svg" alt=""><span>مخطط 2027<small>من Nova AI</small></span></div>${TABS.map(([k,n,i])=>`<button class="nb ${k===view?'on':''}" data-a="tab" data-k="${k}" ${k===view?'aria-current="page"':''}>${ic(i)}<span>${n}</span></button>`).join('')}<div class="sp"></div><div class="themes">${[['violet','#8B4DFF','بنفسجي'],['rose','#f0338f','زهري'],['green','#12b886','أخضر'],['blue','#2f7bff','أزرق']].map(([k,c,n])=>`<button data-a="theme" data-k="${k}" style="background:${c}" class="${S.theme===k?'on':''}" aria-label="لون ${n}"></button>`).join('')}</div><button class="nb mini" data-a="exp">${ic('down')}نزّل نسخة</button><button class="nb mini" data-a="imp">${ic('up')}رجّع نسخة</button>`;
+  $('#nav').innerHTML=`<div class="logo"><img src="nova.svg" alt=""><span>مخطط نوفا<small>2027</small></span></div>${TABS.map(([k,n,i])=>`<button class="nb ${k===view?'on':''}" data-a="tab" data-k="${k}" ${k===view?'aria-current="page"':''}>${ic(i)}<span>${n}</span></button>`).join('')}<div class="sp"></div><div class="themes">${[['violet','#8B4DFF','بنفسجي'],['rose','#f0338f','زهري'],['green','#12b886','أخضر'],['blue','#2f7bff','أزرق']].map(([k,c,n])=>`<button data-a="theme" data-k="${k}" style="background:${c}" class="${S.theme===k?'on':''}" aria-label="لون ${n}"></button>`).join('')}</div><button class="nb mini" data-a="exp">${ic('down')}نزّل نسخة</button><button class="nb mini" data-a="imp">${ic('up')}رجّع نسخة</button>`;
 }
 function draw(){
   document.documentElement.dataset.theme=S.theme;prev.water=undefined;nav();
-  $('#main').innerHTML=V[view]()+`<p class="ft">بياناتك محفوظة على جهازك بس. من <a href="https://www.instagram.com/nova_ai_jo/" target="_blank" rel="noopener">Nova AI</a></p>`;
+  $('#main').innerHTML=`<div class="bm"><img src="nova.svg" alt="" width="26" height="26"><b>مخطط نوفا</b><span>2027</span></div>`+V[view]()+`<div class="ft"><div class="fb"><button class="btn" data-a="exp">${ic('down')}نزّل نسخة</button><button class="btn" data-a="imp">${ic('up')}رجّع نسخة</button></div>بياناتك محفوظة على جهازك بس. من <a href="https://www.instagram.com/nova_ai_jo/" target="_blank" rel="noopener">Nova AI</a></div>`;
   settle();
 }
 function go(v){view=v;history.replaceState(null,'','#'+v);draw();scrollTo(0,0)}
@@ -190,7 +202,8 @@ function addDump(txt){
   save();draw();
   // الموعد الجديد بيطلع قدّام العين لحاله
   if(f&&view==='week'){const id=S.events.find(x=>x.title===f.title&&x.time===f.time&&x.date===f.date&&!seen.has(x.id))?.id,el=id&&$(`.ev[data-id="${id}"]`);if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}
-  const o=r[0];
+  const o=r[0],cl=C.coach(S,now()).find(x=>x.type==='clash');
+  if(e&&cl&&[cl.a,cl.b].includes(f.title)&&(!f.date||f.date===cl.day))return toast(`انتبه: «${cl.a}» و«${cl.b}» بوقت واحد تقريبًا`);
   if(r.length===1)toast(o.type==='goal'?`هدف جديد: ${o.title}`:`«${o.title}» ${o.repeat?'كل '+(o.repeat.length===7?'يوم':o.repeat.map(i=>C.DAYS[i]).join(' و')):dt(o.date)}${o.time?' الساعة '+o.time:''}`);
   else toast('رتّبتها: '+[e&&cnt(e,'موعد واحد','موعدين','مواعيد','موعد'),t&&cnt(t,'مهمة وحدة','مهمتين','مهام','مهمة'),g&&cnt(g,'هدف واحد','هدفين','أهداف','هدف')].filter(Boolean).join('، '));
 }
@@ -205,6 +218,9 @@ const catSel=c=>`<label>النوع<select name="cat">${Object.entries(CAT).map((
 const txt=(l,n,v='',ph='')=>`<label>${l}<input type="text" name="${n}" value="${esc(v)}" placeholder="${ph}" required maxlength="80" autofocus></label>`;
 let rec=null;
 const A={
+mv(b){const e=S.events.find(x=>x.id===b.dataset.id);if(e){e.time=b.dataset.to;save();draw();toast(`«${e.title}» صار الساعة ${e.time}`)}},
+late(){const t=today();S.tasks.forEach(x=>{if(!x.done&&x.date<t)x.date=t});save();draw();toast('صاروا على يومك')},
+gday(b){const g=S.goals.find(x=>x.id===b.dataset.id);if(g){S.tasks.push({id:uid(),title:'خطوة لهدف: '+g.title,cat:g.cat,date:today(),done:false,goal:g.id});save();draw();toast('انضافت ليومك')}},
 tab(b){go(b.dataset.k)},
 theme(b){S.theme=b.dataset.k;document.documentElement.dataset.theme=S.theme;save();nav()},
 day(b){const n=+b.dataset.n;sel=n?C.key(C.addDays(C.fromKey(sel),n)):today();draw()},
@@ -226,8 +242,8 @@ zekr(b){const z=(day().zekr??=[0,0,0]),i=b.dataset.i;z[i]=z[i]?0:1;up('pray')},
 pray(b){const p=day().pray,i=b.dataset.i;p[i]=p[i]?0:1;up('pray','hero')},
 water(b){const d=day(),n=+b.dataset.n,o=d.water;d.water=Math.max(0,Math.min(20,o+n));up('water','hero');if(d.water===8&&o<8)toast('8 كاسات! كمّلت ميّ اليوم')},
 habit(){const d=day();d.habit=!d.habit;up('habit','hero')},
-task(b){const t=S.tasks.find(x=>x.id===b.dataset.id);t.done=!t.done;b.classList.toggle('done',t.done);save();setTimeout(()=>up('tasks','hero'),230)},
-deltask(b){S.tasks=S.tasks.filter(x=>x.id!==b.dataset.id);up('tasks','hero')},
+task(b){const t=S.tasks.find(x=>x.id===b.dataset.id);t.done=!t.done;const tg=t.goal&&S.goals.find(x=>x.id===t.goal);if(tg&&tg.target>1)tg.n=Math.max(0,Math.min(tg.target,tg.n+(t.done?1:-1)));b.classList.toggle('done',t.done);save();setTimeout(()=>up('tasks','hero','coach'),230)},
+deltask(b){S.tasks=S.tasks.filter(x=>x.id!==b.dataset.id);up('tasks','hero','coach')},
 person(b){const d=day(),p=S.people[b.dataset.i];d.people[p]=!d.people[p];up('people')},
 delperson(b){S.people.splice(+b.dataset.i,1);up('people')},
 addperson(){ask('مين بدك تسأل عنه؟',txt('الاسم','n'),(v,f)=>{const n=f.get('n').trim();if(n&&!S.people.includes(n)){S.people.push(n);up('people')}})},
